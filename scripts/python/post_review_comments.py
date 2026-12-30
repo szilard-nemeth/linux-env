@@ -64,8 +64,9 @@ def main(file, pr, repo):
 
     console = Console()
     for i, (gh_args, title, body) in enumerate(sections, 1):
+        console.print()
         console.rule(Text(f"[{i}/{len(sections)}] {title}", style=ACCENT), style=ACCENT)
-        console.print(Markdown(body), "")
+        console.print("", Markdown(body), "")
         if console.input(escape(f"Post this to PR #{pr}? [y/N] ")).strip().lower() != "y":
             print("SKIP")
             continue
