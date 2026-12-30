@@ -22,6 +22,10 @@ import sys
 import click
 from rich.console import Console
 from rich.markdown import Markdown
+from rich.markup import escape
+from rich.text import Text
+
+ACCENT = "bold #00afff"  # explicit RGB, so the terminal theme can't remap it
 
 SEPARATOR = re.compile(r"^-{5,}\s*$", re.MULTILINE)
 HEADER = re.compile(r"^## (Review|Comment):\s*(.*)$")
@@ -60,9 +64,9 @@ def main(file, pr, repo):
 
     console = Console()
     for i, (gh_args, title, body) in enumerate(sections, 1):
-        console.rule(f"[bold][{i}/{len(sections)}] {title}", style="cyan")
+        console.rule(Text(f"[{i}/{len(sections)}] {title}", style=ACCENT), style=ACCENT)
         console.print(Markdown(body), "")
-        if console.input(f"[bold]Post this to PR #{pr}? [y/N][/] ").strip().lower() != "y":
+        if console.input(escape(f"Post this to PR #{pr}? [y/N] ")).strip().lower() != "y":
             print("SKIP")
             continue
         cmd = ["gh", "pr", gh_args[0], pr, "--repo", repo, *gh_args[1:], "--body-file", "-"]
