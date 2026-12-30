@@ -20,6 +20,8 @@ import subprocess
 import sys
 
 import click
+from rich.console import Console
+from rich.markdown import Markdown
 
 SEPARATOR = re.compile(r"^-{5,}\s*$", re.MULTILINE)
 HEADER = re.compile(r"^## (Review|Comment):\s*(.*)$")
@@ -56,9 +58,11 @@ def main(file, pr, repo):
     if not sections:
         sys.exit(f"ERROR: no '## Review:' or '## Comment:' sections found in {file.name}")
 
+    console = Console()
     for i, (gh_args, title, body) in enumerate(sections, 1):
-        print(f"\n===== [{i}/{len(sections)}] {title} =====\n\n{body}\n")
-        if input(f"Post this to PR #{pr}? [y/N] ").strip().lower() != "y":
+        console.rule(f"[bold][{i}/{len(sections)}] {title}", style="cyan")
+        console.print(Markdown(body), "")
+        if console.input(f"[bold]Post this to PR #{pr}? [y/N][/] ").strip().lower() != "y":
             print("SKIP")
             continue
         cmd = ["gh", "pr", gh_args[0], pr, "--repo", repo, *gh_args[1:], "--body-file", "-"]
