@@ -407,10 +407,12 @@ function gh-pr-comments {
 # Interactively post the "## Review: ..." / "## Comment: ..." sections of a
 # dash-separated review file to a PR, with a y/N prompt per section.
 #
-# Usage: gh-pr-post-review <review-file> <PR ID> --repo [HOST/]OWNER/REPO
-# Example: gh-pr-post-review pr-685.md 685 --repo github.infra.cloudera.com/CDH/CDE
-function gh-pr-post-review {
-    python3 "${_GIT_SH_DIR}/python/post_review_comments.py" "$@"
+# Defaults to CDH/CDE; a later --repo overrides it (Click keeps the last value).
+#
+# Usage: gh-pr-post-review-comments <review-file> <PR ID> [--repo [HOST/]OWNER/REPO]
+# Example: gh-pr-post-review-comments pr-685.md 685
+function gh-pr-post-review-comments {
+    python3 "${_GIT_SH_DIR}/python/post_review_comments.py" --repo github.infra.cloudera.com/CDH/CDE "$@"
 }
 
 # Delete the remote + local branch for a merged/closed PR, with a y/N prompt
